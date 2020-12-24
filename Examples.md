@@ -1,1 +1,87 @@
-TODO
+## Examples Integrating `k-value`
+
+Below contains an example for each adapter with the expected options and examples of accessing each part of the API. 
+
+### Adapters
+
+#### MemoryAdapter
+
+```js
+const { MemoryAdapter } = require('k-value')
+const kv = new MemoryAdapter()
+```
+
+#### MySQLAdapter
+
+```js
+const { MySQLAdapter } = require('k-value')
+const kv = new MySQLAdapter({
+      authentication: {
+        host: 'ip or domain',
+        username: 'username',
+        password: 'password',
+        database: 'database'
+      },
+      table: `kv-table-name`
+})
+// You must call kv#configure() before this adapter will be usable. This is an asynchronous function. (Promise)
+```
+
+#### SQLiteAdapter
+
+> While supported, we recommend using the `MySQLAdapter` if you intend to handle high-volume or if your data is of large physical size, due to the nature of SQLite using synchronous access for reading and writing operations.
+
+```js
+const { SQLiteAdapter } = require('k-value')
+const kv = new SQLiteAdapter({
+      file: require('path').resolve(__dirname, './kv-database.sqlite3'),
+      table: 'kv-store'
+})
+// You must call kv#configure() before this adapter will be usable. This is an asynchronous function. (Promise)
+```
+
+### Using the API
+
+The below example is consistent across all adapters and is our standardized API. The only difference is how you initialize the adapter and which class you use for each adapter type.
+
+```js
+// Replace the MemoryAdapter and constructor with whichever Adapter you would like to use.
+const { MemoryAdapter } = require('k-value')
+const kv = new MemoryAdapter()
+
+// Configure the Adapter. This is required for all persistent adapters and only needs to be called once.
+await kv.configure()
+
+// Arbitrary Complex Object
+const complex = {
+  buffer: Buffer.from('son of a buffer'),
+  date: new Date(),
+  map: new Map([['world', 'hello'], ['hello', 'world']]),
+  set: new Set(['world', 'hello'])
+}
+
+await kv.clear()
+/* Deletes all entries from the DB. This is destructive and cannot be reverted. */
+
+await kv.set('example', complex)
+await kv.set('random-key', 11223344)
+await kv.set('delete-test', 'delete-me-pls')
+/* Adds Data to the Adapter */
+
+await kv.delete('delete-test')
+console.info('deleted', await kv.has('delete-test'))
+
+console.info('get', await kv.get('example'))
+/*
+  get { buffer: <Buffer 73 6f 6e 20 6f 66 20 61 20 62 75 66 66 65 72>,
+    date: 2020-12-24T08:03:10.217Z,
+    map: Map { 'world' => 'hello', 'hello' => 'world' },
+    set: Set { 'world', 'hello' } }
+*/
+
+console.info('has', await kv.has('random-key'))
+/* has true */
+
+console.info('keys', await kv.keys())
+/* keys [ 'example', 'random-key' ] */
+```
