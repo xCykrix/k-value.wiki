@@ -1,8 +1,10 @@
-### APIs
+### Installation
 
+- [Installing](/)
+- [Examples](/)
 
-### Creating Adapters
+### Adapters
 
-#### Contributing to the Public API
-
-#### Integrating Custom Adapters into your own Project.
+- [Getting Started with Adapters](/)
+- [Contributing Adapters](/)
+- [Creating Adapters Internally](/)
