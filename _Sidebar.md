@@ -1,6 +1,6 @@
 ### Installation
 
-- [Installing](/Installing)
+- [Installing](#Installing)
 - [Examples](/)
 
 ### Adapters
