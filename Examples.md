@@ -79,6 +79,10 @@ console.info('get', await kv.get('example'))
     set: Set { 'world', 'hello' } }
 */
 
+const s = await kv.get('example')
+s.set.add('some-more-data')
+await kv.set('example', s)
+
 console.info('has', await kv.has('random-key'))
 /* has true */
 
