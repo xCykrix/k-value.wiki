@@ -82,6 +82,7 @@ console.info('get', await kv.get('example'))
 const s = await kv.get('example')
 s.set.add('some-more-data')
 await kv.set('example', s)
+/* update the stored object */
 
 console.info('has', await kv.has('random-key'))
 /* has true */
