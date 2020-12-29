@@ -90,3 +90,21 @@ console.info('has', await kv.has('random-key'))
 console.info('keys', await kv.keys())
 /* keys [ 'example', 'random-key' ] */
 ```
+
+#### Enabling Storage Encoding
+
+When dealing with string dense complex objects, the likelihood of misaligned escape sequences may cause your JSON to become corrupted and unreadable.
+To resolve this, `k-value` has designed a mode that will encode your object before storage. This allows us to rebuild your objects exactly how they were before being stored with `k-value`. This feature can be enabled by adding the following to your adapter options, which is where you do `new SomeAdapter({ ... })` This feature is not enabled with our Memory adapter, as it is unaffected.
+
+We greatly recommend enabling this, as it provides further layers of integrity to your information.
+
+```js
+{
+  table: 'tableName',
+  encoder: {
+    use: true,
+    store: 'base64',
+    parse: 'utf-8' 
+  }
+}
+```
