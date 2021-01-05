@@ -109,7 +109,7 @@ console.info('keys', await kv.keys())
 When dealing with string dense complex objects, the likelihood of misaligned escape sequences may cause your JSON to become corrupted and unreadable.
 To resolve this, `k-value` has designed a mode that will encode your object before storage. This allows us to rebuild your objects exactly how they were before being stored with `k-value`. This feature can be enabled by adding the following to your adapter options, which is where you do `new SomeAdapter({ ... })` This feature is not enabled with our Memory adapter, as it is unaffected.
 
-We greatly recommend enabling this, as it provides further layers of integrity to your information, but sacrifices the human readability of the information that is stored on the database.
+We greatly recommend enabling this, as it provides further layers of integrity to your information. This sadly sacrifices the human readability of the information that is stored on the database, which will require you to manually decode the information or recall the data with the `Adapter#get()` action.
 
 ```js
 {
