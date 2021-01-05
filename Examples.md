@@ -65,6 +65,7 @@ await kv.clear()
 
 await kv.set('example', complex)
 await kv.set('random-key', 11223344)
+await kv.set('expire-test', 'expire-me-pls', { lifetime: 1 }) // expires in lifetime milliseconds, resulting in undefined or default
 await kv.set('delete-test', 'delete-me-pls')
 /* Adds Data to the Adapter */
 
