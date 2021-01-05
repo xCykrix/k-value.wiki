@@ -79,6 +79,19 @@ console.info('get', await kv.get('example'))
     set: Set { 'world', 'hello' } }
 */
 
+console.info('get-default', await kv.get('never-assigned-key', { default: { x: true } }))
+/*
+  get { x: true }
+*/
+
+console.info('get-multi-default', await kv.get(['random-key', 'never-assigned-key'], { default: { x: true } }))
+/*
+  get [
+    { key: 'random-key', value: 11223344 },
+    { key: 'never-assigned-key', value: { x: true }) }
+  ]
+*/
+
 const s = await kv.get('example')
 s.set.add('some-more-data')
 await kv.set('example', s)
