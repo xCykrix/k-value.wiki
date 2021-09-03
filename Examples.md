@@ -16,13 +16,33 @@ const kv = new MemoryAdapter()
 ```js
 const { MySQLAdapter } = require('k-value')
 const kv = new MySQLAdapter({
-      authentication: {
-        host: 'ip or domain',
-        username: 'username',
-        password: 'password',
-        database: 'database'
-      },
-      table: `kv-table-name`
+  table: 'kv_table_name',
+  connection: {
+    host: 'hostname',
+    user: 'username',
+    password: 'password',
+    database: 'database',
+  },
+  encoder: {
+    use: true,
+    store: 'base64',
+    parse: 'utf-8'
+  }
+})
+// You must call kv#configure() before this adapter will be usable. This is an asynchronous function. (Promise)
+```
+
+#### PostgreSQLAdapter
+
+```js
+const kv = new PostgreSQLAdapter({
+  table: 'kv_table_name',
+  connection: 'postgres://username:password@hostname/database',
+  encoder: {
+    use: true,
+    store: 'base64',
+    parse: 'utf-8'
+  }
 })
 // You must call kv#configure() before this adapter will be usable. This is an asynchronous function. (Promise)
 ```
@@ -34,8 +54,16 @@ const kv = new MySQLAdapter({
 ```js
 const { SQLiteAdapter } = require('k-value')
 const kv = new SQLiteAdapter({
-      file: require('path').resolve(__dirname, './kv-database.sqlite3'),
-      table: 'kv-store'
+  client: 'sqlite3',
+  connection: {
+    filename: require('path').resolve(__dirname, './ci.database'),
+    table: 'kv_table_name',
+  },
+  encoder: {
+    use: true,
+    store: 'base64',
+    parse: 'utf-8'
+  }
 })
 // You must call kv#configure() before this adapter will be usable. This is an asynchronous function. (Promise)
 ```
@@ -67,6 +95,8 @@ await kv.set('example', complex)
 await kv.set('random-key', 11223344)
 await kv.set('expire-test', 'expire-me-pls', { lifetime: 1 }) // expires in lifetime milliseconds, resulting in undefined or default
 await kv.set('delete-test', 'delete-me-pls')
+await kv.set('we-can-merge', { x: 1 }) // merge objects together in the database
+await kv.set('we-can-merge', { y: 2 }, { merge: true })
 /* Adds Data to the Adapter */
 
 await kv.delete('delete-test')
@@ -93,6 +123,12 @@ console.info('get-multi-default', await kv.get(['random-key', 'never-assigned-ke
   ]
 */
 
+const cache = await kv.get('example', { cache: true })
+// cache the result for faster access
+// this is automatically invalidated on the next set operation and respects the lifetime option
+// you should take care to use this on **single service applications**, as it will desyncronize across multiple instances
+//   and there is no way to avoid this. it was not designed to be used in a distributed and cluster environment.
+
 const s = await kv.get('example')
 s.set.add('some-more-data')
 await kv.set('example', s)
@@ -103,6 +139,7 @@ console.info('has', await kv.has('random-key'))
 
 console.info('keys', await kv.keys())
 /* keys [ 'example', 'random-key' ] */
+
 ```
 
 #### Enabling Storage Encoding
