@@ -123,10 +123,10 @@ console.info('get-multi-default', await kv.get(['random-key', 'never-assigned-ke
   ]
 */
 
-const cache = await kv.get('example', { cache: true })
-// cache the result for faster access
+const cache = await kv.get('example', { cache: true, cacheExpire: 30 })
+// cache the result for faster access; expires after 30s
 // this is automatically invalidated on the next set operation and respects the lifetime option
-// you should take care to use this on **single service applications**, as it will desyncronize across multiple instances
+// you should take care to use this on **single service applications**, as it will desynchronize across multiple instances
 //   and there is no way to avoid this. it was not designed to be used in a distributed and cluster environment.
 
 const s = await kv.get('example')
