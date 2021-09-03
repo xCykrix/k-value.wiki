@@ -11,12 +11,12 @@ Enabling specific adapters is as simple as just installing their respective peer
   - `npm install --save mysql2`
   - [MySQL2 on NPM](https://www.npmjs.com/package/mysql2)
 
-- SQLiteAdapter
-  - `npm install --save sqlite3`
-  - [SQLite3 on NPM](https://www.npmjs.com/package/sqlite3)
-
 - PostgreSQLAdapater
   - `npm install --save pg`
   - [PG on NPM](https://npmjs.com/package/pg)
+
+- SQLiteAdapter
+  - `npm install --save sqlite3`
+  - [SQLite3 on NPM](https://www.npmjs.com/package/sqlite3)
 
 After you install the peer dependencies for your respective adapter, you can visit [Code Examples](./Examples) for how to enable and use each adapter individually and snippets of storing both simple and complex objects.
