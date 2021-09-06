@@ -16,6 +16,8 @@ const kv = new MemoryAdapter()
 ```js
 const { MySQLAdapter } = require('k-value')
 const kv = new MySQLAdapter({
+  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
+  client: 'mysql2',
   table: 'kv_table_name',
   connection: {
     host: 'hostname',
@@ -36,6 +38,8 @@ const kv = new MySQLAdapter({
 
 ```js
 const kv = new PostgreSQLAdapter({
+  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
+  client: 'pg',
   table: 'kv_table_name',
   connection: 'postgres://username:password@hostname/database',
   encoder: {
@@ -49,11 +53,12 @@ const kv = new PostgreSQLAdapter({
 
 #### SQLiteAdapter
 
-> While supported, we recommend using the `MySQLAdapter` if you intend to handle high-volume or if your data is of large physical size, due to the nature of SQLite using synchronous access for reading and writing operations.
+> While supported, we recommend using the `MySQLAdapter` if you intend to handle high volume or if your data is of large physical size, due to the nature of SQLite using synchronous access for reading and writing operations. Creating many instances to different filenames is recommended for higher volume environments. 
 
 ```js
 const { SQLiteAdapter } = require('k-value')
 const kv = new SQLiteAdapter({
+  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
   client: 'sqlite3',
   connection: {
     filename: require('path').resolve(__dirname, './ci.database'),
@@ -73,72 +78,48 @@ const kv = new SQLiteAdapter({
 The below example is consistent across all adapters and is our standardized API. The only difference is how you initialize the adapter and which class you use for each adapter type.
 
 ```js
-// Replace the MemoryAdapter and constructor with whichever Adapter you would like to use.
-const { MemoryAdapter } = require('k-value')
-const kv = new MemoryAdapter()
+const { MemoryAdapter } = require("../dist/index"); // require('kvalue')
 
-// Configure the Adapter. This is required for all persistent adapters and only needs to be called once.
-await kv.configure()
+async function example() {
+  const kv = new MemoryAdapter();
+  await kv.configure(); // This is needed for SQL-based, MongoDB, and Redis Adapters.
+  await kv.set("key", "value");
+  await kv.set("key2", { objKey: "value" });
+  await kv.set(["key3", "key4"], { objKey: "multi-set" });
+  await kv.set("key4", true);
+  await kv.set("key5", { x: 1 });
+  await kv.set("key5", { y: 2 }, { merge: true }); // { x: 1, y: 2 }
+  await kv.set("key6", { x: 300 }, { lifetime: 10000 }); // Expires after 10s
 
-// Arbitrary Complex Object
-const complex = {
-  buffer: Buffer.from('son of a buffer'),
-  date: new Date(),
-  map: new Map([['world', 'hello'], ['hello', 'world']]),
-  set: new Set(['world', 'hello'])
+  await kv.get("key"); // "value"
+  await kv.get(["key2", "key3"]); // [ { key: 'key2', value: { objKey: "value" }}, { key: 'key3', value: { objKey: "multi-set" }} ]
+  await kv.get("unknown", { defaultValue: "default" }); // "default"
+  await kv.get(["unknown1", "unknown2"], { defaultValue: "default" }); // [ { key: 'unknown1', value: 'default' }, { key: 'unknown2', value: 'default' } ]
+
+  // Caching not enabled on MemoryAdapter
+  // Cache the value to memory, expiring after cacheExpire ms
+  // Adapter#set() will invalidate the cached value.
+  await kv.get("key4", { cache: true, cacheExpire: 1000 });
+
+  await kv.has("key"); // true
+  await kv.has("unknown"); // false
+  await kv.has(["key", "key2", "unknown"]); // [ { key: 'key', has: true }, { key: 'key2', has: true }, { key: 'unknown', has: false } ]
+
+  await kv.keys(); // [ 'key', 'key2', 'key3', 'key4', 'key5', 'key6' ]
+  await kv.keys({ limit: 5 }); // [ 'key', 'key2', 'key3', 'key4', 'key5' ]
+  await kv.keys({ limit: 3, randomize: true }); // [ 'key', 'key5', 'key2' ]
+
+  await kv.delete("key");
+  await kv.delete(["key2", "key3"]);
+  await kv.delete("unknown");
+
+  await kv.entries(); // [ [key, value], [key2, value], [key3, value], [key4, value], [key5, value], [key6, value] ]
+  await kv.values(); // [ value, value, value, value, ... ]
+
+  await kv.clear();
 }
 
-await kv.clear()
-/* Deletes all entries from the DB. This is destructive and cannot be reverted. */
-
-await kv.set('example', complex)
-await kv.set('random-key', 11223344)
-await kv.set('expire-test', 'expire-me-pls', { lifetime: 1 }) // expires in lifetime milliseconds, resulting in undefined or default
-await kv.set('delete-test', 'delete-me-pls')
-await kv.set('we-can-merge', { x: 1 }) // merge objects together in the database
-await kv.set('we-can-merge', { y: 2 }, { merge: true })
-/* Adds Data to the Adapter */
-
-await kv.delete('delete-test')
-console.info('deleted', await kv.has('delete-test'))
-
-console.info('get', await kv.get('example'))
-/*
-  get { buffer: <Buffer 73 6f 6e 20 6f 66 20 61 20 62 75 66 66 65 72>,
-    date: 2020-12-24T08:03:10.217Z,
-    map: Map { 'world' => 'hello', 'hello' => 'world' },
-    set: Set { 'world', 'hello' } }
-*/
-
-console.info('get-default', await kv.get('never-assigned-key', { default: { x: true } }))
-/*
-  get { x: true }
-*/
-
-console.info('get-multi-default', await kv.get(['random-key', 'never-assigned-key'], { default: { x: true } }))
-/*
-  get [
-    { key: 'random-key', value: 11223344 },
-    { key: 'never-assigned-key', value: { x: true }) }
-  ]
-*/
-
-const cache = await kv.get('example', { cache: true, cacheExpire: 30 })
-// cache the result for faster access; expires after 30s
-// this is automatically invalidated on the next set operation and respects the lifetime option
-// you should take care to use this on **single service applications**, as it will desynchronize across multiple instances
-//   and there is no way to avoid this. it was not designed to be used in a distributed and cluster environment.
-
-const s = await kv.get('example')
-s.set.add('some-more-data')
-await kv.set('example', s)
-/* update the stored object */
-
-console.info('has', await kv.has('random-key'))
-/* has true */
-
-console.info('keys', await kv.keys())
-/* keys [ 'example', 'random-key' ] */
+example();
 
 ```
 
