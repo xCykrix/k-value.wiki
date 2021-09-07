@@ -16,9 +16,9 @@ const kv = new MemoryAdapter()
 ```js
 const { MySQLAdapter } = require('k-value')
 const kv = new MySQLAdapter({
-  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
   client: 'mysql2',
   table: 'kv_table_name',
+  cache: false, // set to true to enable global caching. use this if only 1 client will be connected to the table below
   connection: {
     host: 'hostname',
     user: 'username',
@@ -38,9 +38,9 @@ const kv = new MySQLAdapter({
 
 ```js
 const kv = new PostgreSQLAdapter({
-  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
   client: 'pg',
   table: 'kv_table_name',
+  cache: false, // set to true to enable global caching. use this if only 1 client will be connected to the table below
   connection: 'postgres://username:password@hostname/database',
   encoder: {
     use: true,
@@ -58,8 +58,8 @@ const kv = new PostgreSQLAdapter({
 ```js
 const { SQLiteAdapter } = require('k-value')
 const kv = new SQLiteAdapter({
-  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
   client: 'sqlite3',
+  cache: false // set to true to enable global caching. use this if only 1 client will be connected to the table below
   connection: {
     filename: require('path').resolve(__dirname, './ci.database'),
     table: 'kv_table_name',
