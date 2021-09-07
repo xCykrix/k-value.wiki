@@ -11,4 +11,4 @@
 
 ### Guides and Blogs
 
-- [Fundamental v1 to v2 Changes](.Fundamental-v1-to-v2-Changes)
+- [Fundamental v1 to v2 Changes](./Fundamental-v1-to-v2-Changes)
