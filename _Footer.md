@@ -1,1 +1,1 @@
-##### Confused? Need a little more help? Join us on our Discord! https://chat.amethyst.live/
+##### Confused? Need a little more help? Join us on our Discord! https://invite-to.amethyst.live/
